@@ -39,8 +39,8 @@
     .notice { margin:24px auto 0; max-width:760px; padding:15px 18px; text-align:left;
       border:1px solid var(--line); border-radius:14px; background:var(--surface); font-size:13px; }
     .notice strong { color:var(--ink); }
-    .choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; }
-    .choice { display:flex; flex-direction:column; min-height:250px; padding:clamp(20px,3vw,30px);
+    .choices { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+    .choice { display:flex; flex-direction:column; min-height:185px; padding:clamp(20px,3vw,30px);
       background:var(--surface); border:1px solid var(--line); border-radius:22px;
       text-decoration:none; color:var(--ink); transition:transform .18s,border-color .18s,box-shadow .18s; }
     .choice:hover { transform:translateY(-3px); border-color:var(--accent); box-shadow:0 12px 30px rgba(21,33,30,.07); }
@@ -52,6 +52,17 @@
       color:var(--accent); font-size:13px; font-weight:700; }
     .arrow { font-size:18px; transition:transform .18s; }
     .choice:hover .arrow { transform:translateX(4px); }
+    .backup-card { margin-top:18px; padding:clamp(20px,3vw,30px); background:var(--surface);
+      border:1px solid var(--line); border-radius:22px; }
+    .backup-card h2 { margin:0 0 10px; font:500 25px/1.15 var(--serif); }
+    .backup-card p { margin:0; color:var(--muted); font-size:14px; }
+    .backup-actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:20px; }
+    .backup-actions button,.backup-actions label { display:inline-flex; align-items:center; justify-content:center;
+      min-height:44px; padding:11px 16px; border:1px solid var(--line); border-radius:12px;
+      background:var(--bg); color:var(--ink); font:600 13px var(--sans); cursor:pointer; }
+    .backup-actions .primary { border-color:var(--accent); background:var(--accent); color:var(--accent-ink); }
+    .backup-actions button:hover,.backup-actions label:hover { border-color:var(--accent); }
+    .backup-card .backup-note { margin-top:14px; font-size:12px; }
     footer { margin:34px auto 0; max-width:760px; text-align:center; color:var(--muted); font-size:12px; }
     .modal-backdrop { position:fixed; inset:0; z-index:10; display:none; place-items:center;
       padding:18px; background:rgba(0,0,0,.55); }
@@ -69,8 +80,8 @@
     .donations small { display:block; color:var(--muted); font-size:11px; }
     a:focus-visible,button:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
     @media(max-width:680px) {
-      .choices { grid-template-columns:1fr; }
-      .choice { min-height:220px; }
+      .choices { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .choice { min-height:180px; }
       .support { align-items:flex-start; }
       header { align-items:flex-start; }
     }
@@ -90,46 +101,27 @@
     </header>
 
     <main>
-      <section class="intro">
-        <h2>Gestão financeira</h2>
-        <p>
-          Esta página reúne ferramentas para realizar simulações e estimativas financeiras,
-          tanto ao nível da atividade empresarial como da gestão das finanças pessoais.
-          Permite explorar cenários, ajustar pressupostos e observar resultados indicativos.
-        </p>
-        <div class="notice">
-          <strong>Nota importante:</strong> esta plataforma destina-se exclusivamente a simulações.
-          Os resultados dependem dos dados e pressupostos introduzidos e não constituem aconselhamento
-          financeiro, fiscal ou contabilístico. Qualquer decisão final deve ser tomada de forma
-          consciente e, sempre que adequado, com o acompanhamento de um profissional qualificado
-          na respetiva área.
-        </div>
-      </section>
-
-      <section class="choices" aria-label="Escolher simulador">
-        <a class="choice" href="planeamentoFinanceiroEmpresa.html">
-          <span class="icon" aria-hidden="true">🏢</span>
-          <h3>Simulação empresa unipessoal</h3>
-          <p>
-            Simule a faturação, remuneração do gerente, benefícios e despesas da empresa.
-            Compare cenários fiscais, estime o resultado líquido e a retenção de capital
-            na sociedade, explore dividendos e acompanhe tarefas e alertas.
-          </p>
-          <span class="action">Aceder à simulação <span class="arrow" aria-hidden="true">→</span></span>
-        </a>
-
-        <a class="choice" href="planeamentoFinanceiroPessoal.html">
-          <span class="icon" aria-hidden="true">👤</span>
-          <h3>Simulação gestão finanças pessoais</h3>
-          <p>
-            Explore objetivos pessoais, planeamento da reforma e orçamento mensal.
-            Estime quanto poupar, distribua recursos por metas como imprevistos, casa,
-            filhos e férias, e compare o seu plano com regras de referência.
-          </p>
-          <span class="action">Aceder à simulação <span class="arrow" aria-hidden="true">→</span></span>
-        </a>
-      </section>
-    </main>
+<section class="intro"><h2>Gestão financeira</h2><p>Um espaço único para simular, comparar e acompanhar as finanças empresariais, pessoais e familiares.</p></section>
+<section class="choices" aria-label="Planeamentos">
+<a class="choice" href="planeamentoFinanceiroEmpresa.html"><span class="icon">🏢</span><h3>Empresa</h3><p>Faturação, remuneração, despesas, benefícios, dividendos e tarefas.</p><span class="action">Abrir planeamento →</span></a>
+<a class="choice" href="planeamentoFinanceiroPessoal.html"><span class="icon">👤</span><h3>Pessoal</h3><p>Reforma, orçamento, metas, despesas essenciais e planos de referência.</p><span class="action">Abrir planeamento →</span></a>
+<a class="choice" href="planeamentoFinanceiroFamiliar.html"><span class="icon">🏠</span><h3>Familiar</h3><p>Orçamento atual, contas comuns e pessoais, regras de utilização e projeções futuras.</p><span class="action">Abrir planeamento →</span></a>
+<a class="choice" href="planeamentoCreditos.html"><span class="icon">🏦</span><h3>Créditos e amortizações</h3><p>Compare prestações, juros, amortizações adicionais e prazo de liquidação.</p><span class="action">Abrir simulador →</span></a>
+<a class="choice" href="planeamentoInvestimentos.html"><span class="icon">📈</span><h3>Juros compostos</h3><p>Capital inicial, reforços, crescimento composto, juros simples e Regra dos 72.</p><span class="action">Abrir simulador →</span></a>
+</section>
+<section class="backup-card" aria-labelledby="backupTitle">
+<h2 id="backupTitle">Dados e cópias de segurança</h2>
+<p>O ficheiro de cópia de segurança reúne os dados pessoais, familiares e empresariais guardados neste navegador. Importar substitui os dados correspondentes nos módulos.</p>
+<div class="backup-actions">
+<button class="primary" id="backup" type="button">Descarregar cópia de segurança</button>
+<label for="restoreFile">Importar cópia de segurança</label>
+<input id="restoreFile" type="file" accept=".json,application/json" hidden>
+</div>
+<p id="backupStatus" class="backup-note">A cópia de segurança é local. Para sincronização entre dispositivos seria necessária uma base de dados central, o que não é o caso neste site.</p>
+</section>
+<div class="notice"><strong>Nota:</strong> as simulações são indicativas e dependem dos dados introduzidos. Não constituem aconselhamento financeiro, fiscal ou contabilístico.</div>
+<footer>FinSim · Ferramentas de apoio à análise e planeamento financeiro.</footer>
+</main>
 
     <footer>
       Simulador financeiros · Ferramenta indicativa para exploração de cenários.
@@ -159,11 +151,10 @@
   </div>
 
   <script>
-    const modal = document.getElementById('supportModal');
-    document.getElementById('openSupport').addEventListener('click', () => modal.classList.add('open'));
-    document.getElementById('closeSupport').addEventListener('click', () => modal.classList.remove('open'));
-    modal.addEventListener('click', event => { if (event.target === modal) modal.classList.remove('open'); });
-    document.addEventListener('keydown', event => { if (event.key === 'Escape') modal.classList.remove('open'); });
+const KEYS=['plano1','finsim.shared.v1','finsim.company.v1'];
+function snapshot(){let o={format:'FinSimBackup',version:1,createdAt:new Date().toISOString(),data:{}};KEYS.forEach(k=>{try{let v=localStorage.getItem(k);if(v)o.data[k]=JSON.parse(v)}catch(e){}});return o}
+document.getElementById('backup').onclick=()=>{let blob=new Blob([JSON.stringify(snapshot(),null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='FinSim_Backup_'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(url);document.getElementById('backupStatus').textContent='Cópia de segurança descarregada.'};
+document.getElementById('restoreFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let j=JSON.parse(await f.text());if(j.format!=='FinSimBackup'||!j.data)throw Error('Formato de cópia não reconhecido.');Object.entries(j.data).forEach(([k,v])=>{if(KEYS.includes(k))localStorage.setItem(k,JSON.stringify(v))});document.getElementById('backupStatus').textContent='Dados importados. Reabra os planeamentos para confirmar a atualização.';alert('Cópia importada com sucesso. Os módulos abertos noutras abas serão sincronizados.');}catch(err){alert('Não foi possível importar: '+err.message)}e.target.value=''};
   </script>
 </body>
 </html>
