@@ -1814,6 +1814,7 @@ body{background:#0f1715!important;color:#eee9dd!important}.card-dark{background:
     const f2 = n => n.toLocaleString('pt-PT', {minimumFractionDigits: 2, maximumFractionDigits: 2});
 
     /* ===== Atualização geral (tudo recalcula em tempo real) ===== */
+    let applyingSharedImport = false;
     function updateAll() {
       const i = readInputs(), r = compute(i);
 
@@ -1872,6 +1873,7 @@ body{background:#0f1715!important;color:#eee9dd!important}.card-dark{background:
       } else dv.classList.add('hidden');
 
       renderInvoiceTable();
+      if (!applyingSharedImport) { try { localStorage.setItem('finsim.company.v1', JSON.stringify({inputs:readInputs(),invoices,others,todos})); } catch(e) {} }
     }
 
     /* ===== Demonstração de resultados ===== */
@@ -2151,6 +2153,24 @@ body{background:#0f1715!important;color:#eee9dd!important}.card-dark{background:
         } catch (e) {driveMsg(e.message);}
       });
     }
+
+    window.addEventListener('storage', e => {
+      if (e.key !== 'finsim.company.v1' || !e.newValue) return;
+      try {
+        const d = JSON.parse(e.newValue);
+        if (d.inputs) {
+          const map = {rate:'dailyRate',days:'daysPerMonth',months:'monthsPerYear',carried:'carriedReserve',salary:'inputSalary',mealDay:'inputMeal',allowDay:'inputAllow',creche:'inputCreche'};
+          Object.entries(map).forEach(([k,id])=>{const el=document.getElementById(id);if(el&&d.inputs[k]!==undefined)el.value=d.inputs[k]});
+          if(d.inputs.regressar!==undefined&&document.getElementById('chkRegressar'))document.getElementById('chkRegressar').checked=!!d.inputs.regressar;
+        }
+        if (Array.isArray(d.invoices)) invoices = d.invoices;
+        else if (Array.isArray(d.inputs?.invoices)) invoices = d.inputs.invoices;
+        if (Array.isArray(d.others)) others = d.others;
+        else if (Array.isArray(d.inputs?.others)) others = d.inputs.others;
+        if (Array.isArray(d.todos)) todos = d.todos;
+        renderOthers(); applyingSharedImport=true; updateAll(); applyingSharedImport=false; renderTodoList();
+      } catch(err) { console.error('Não foi possível sincronizar os dados da empresa',err); }
+    });
 
     window.onload = () => {
       changeLanguage('pt'); renderOthers(); syncInvType(); updateAll(); renderTodoList();
