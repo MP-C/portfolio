@@ -1,0 +1,80 @@
+<!doctype html><html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f5f3ee"><title>Planeamento de investimentos</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Manrope:wght@400;500;600;700&display=swap"><script src="https://cdn.jsdelivr.net/npm/chart.js"></script><script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script><style>
+:root{--bg:#f5f3ee;--surface:#fffdf9;--ink:#15211e;--muted:#66716d;--line:#e2ded3;--accent:#9a7a3c;--bad:#b8452f;--good:#2c6b4f;--serif:"Newsreader",Georgia,serif;--sans:"Manrope",system-ui,sans-serif}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1715;--surface:#16211e;--ink:#eee9dd;--muted:#93a09b;--line:#263430;--accent:#d2ae68;--bad:#e2806a;--good:#6cc19a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:auto;padding:clamp(16px,3vw,36px)}h1{font:400 clamp(32px,5vw,48px)/1.08 var(--serif);margin:0 0 8px}h2{font:500 24px var(--serif);margin:0 0 8px}h3{font:500 18px var(--serif);margin:20px 0 8px}
+.lead,.sub,.note{color:var(--muted)}.lead{margin:0 0 22px}.sub{font-size:13px;margin:0 0 16px}.note{font-size:12px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+nav{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px}nav button,.btn{border:1px solid var(--line);border-radius:999px;padding:10px 15px;background:var(--surface);color:var(--ink);font:600 13px var(--sans);cursor:pointer;white-space:nowrap}
+nav button.active,.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:clamp(15px,2.5vw,25px);margin:14px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.field{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--muted)}input,select{width:100%;min-width:0;padding:10px 11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:500 15px var(--sans)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:16px 0}.kpi{padding:14px;border-radius:14px;background:var(--bg);color:var(--muted);font-size:12px}.kpi strong{display:block;color:var(--ink);font:500 26px var(--serif);margin:4px 0}
+.good{color:var(--good)!important}.bad{color:var(--bad)!important}.row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line)}.row strong{white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:620px}th,td{padding:9px;text-align:right;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left;color:var(--muted)}
+.scroll{overflow-x:auto}.msg{padding:13px 15px;border-radius:12px;background:var(--bg);margin:12px 0}.actions{display:flex;gap:8px;flex-wrap:wrap}.chart{width:100%;height:280px}.split{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:680px){.split{grid-template-columns:1fr}.wrap{padding:16px 12px 40px}.panel{border-radius:16px}}
+[hidden]{display:none!important}
+
+.support-area{display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+.support-label{color:var(--muted);font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.btn-support{border:1px solid rgba(154,122,60,.55);border-radius:12px;padding:10px 18px;background:var(--surface);color:var(--accent);font:600 14px var(--sans);cursor:pointer;min-width:136px}
+.btn-support:hover{background:var(--bg);border-color:var(--accent)}
+.support-modal{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:18px;background:rgba(0,0,0,.62)}
+.support-modal[hidden]{display:none}
+.support-box{position:relative;width:min(440px,100%);padding:24px;border:1px solid var(--line);border-radius:20px;background:var(--surface);box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.support-box h2{margin:0 32px 8px 0}.support-box p{color:var(--muted);font-size:13px;margin:0 0 16px}
+.support-close{position:absolute;right:14px;top:10px;border:0;background:transparent;color:var(--muted);font-size:24px;cursor:pointer}
+.support-link{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border:1px solid var(--line);border-radius:12px;margin-top:9px;color:var(--ink);text-decoration:none}
+.support-link:hover{border-color:var(--accent)}.support-link small{display:block;color:var(--muted);font-size:11px}
+</style></head><body><div class="wrap"><header><div><h1>Planeamento de investimentos</h1><p class="lead">Projete capital, reforços, juros compostos e compare com juros simples.</p></div><div class="support-area"><span class="support-label">Apoiar a iniciativa</span><button class="btn-support" type="button" onclick="openSupport()">☕ Apoiar</button><a class="btn" href="finsim.html">← FinSim</a></div></header>
+<section class="panel"><h2>Parâmetros do investimento</h2><div class="grid">
+<label class="field">Capital inicial (€)<input id="capital" type="number" value="1000" min="0"></label>
+<label class="field">Reforço mensal (€)<input id="monthly" type="number" value="100" min="0"></label>
+<label class="field">Taxa anual bruta (%)<input id="rate" type="number" value="5" step=".1"></label>
+<label class="field">Redução anual estimada por impostos/comissões (p.p.)<input id="costs" type="number" value="0" min="0" step=".1"></label>
+<label class="field">Prazo (anos)<input id="years" type="number" value="10" min="1" max="80"></label>
+<label class="field">Capitalização<select id="frequency"><option value="12">Mensal</option><option value="4">Trimestral</option><option value="2">Semestral</option><option value="1">Anual</option></select></label>
+<label class="field">Reforços no início/fim do mês<select id="timing"><option value="end">Fim do mês</option><option value="start">Início do mês</option></select></label>
+</div><div class="actions" style="margin-top:14px"><button class="btn primary" id="calc">Calcular</button><button class="btn" id="excel">Exportar Excel</button></div></section>
+<section class="panel"><h2>Resultado e comparação</h2><div class="kpis" id="kpis"></div><div class="msg" id="formula"></div><canvas id="chart" class="chart"></canvas></section>
+<section class="panel"><h2>Evolução anual</h2><div class="scroll"><table><thead><tr><th>Ano</th><th>Capital investido</th><th>Juros compostos</th><th>Montante composto</th><th>Montante simples</th></tr></thead><tbody id="rows"></tbody></table></div><h3>Regra dos 72</h3><p id="rule"></p></section>
+<p class="note">Simulação matemática antes de impostos, comissões, inflação e risco. A taxa de retorno é uma hipótese constante, não uma rentabilidade garantida. Os reforços são considerados no início ou no fim de cada mês, conforme selecionado.</p>
+</div>
+<div class="support-modal" id="supportModal" hidden onclick="if(event.target===this)closeSupport()">
+ <div class="support-box" role="dialog" aria-modal="true" aria-labelledby="supportTitle">
+  <button class="support-close" type="button" onclick="closeSupport()" aria-label="Fechar">×</button>
+  <h2 id="supportTitle">☕ Apoiar a iniciativa</h2>
+  <p>Se esta ferramenta lhe for útil, pode apoiar o seu desenvolvimento contínuo.</p>
+  <a class="support-link" href="https://www.paypal.me/mariopcpayme" target="_blank" rel="noopener"><span><b>PayPal</b><small>Contribuição rápida e segura</small></span>↗</a>
+  <a class="support-link" href="https://revolut.me/mariopedro88" target="_blank" rel="noopener"><span><b>Revolut</b><small>Transferência via Revolut</small></span>↗</a>
+  <a class="support-link" href="https://ko-fi.com/mpcarvalho" target="_blank" rel="noopener"><span><b>Ko-fi</b><small>Oferecer um café virtual</small></span>↗</a>
+ </div>
+</div>
+<script>
+
+function openSupport(){document.getElementById('supportModal').hidden=false;document.body.style.overflow='hidden'}
+function closeSupport(){document.getElementById('supportModal').hidden=true;document.body.style.overflow=''}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSupport()});
+
+const $=id=>document.getElementById(id),eur=n=>new Intl.NumberFormat('pt-PT',{style:'currency',currency:'EUR',maximumFractionDigits:2}).format(n||0);
+let table=[];
+function calculate(){let C=+$('capital').value||0,M=+$('monthly').value||0,r=(+$('rate').value||0)/100,Y=Math.max(1,Math.min(80,+$('years').value||1)),monthlyRate=Math.pow(1+r,1/12)-1,compound=C,invested=C;table=[];
+for(let month=1;month<=Y*12;month++){compound*=1+monthlyRate;if($('timing').value==='start')compound+=M*(1+monthlyRate);else compound+=M;invested+=M;if(month%12===0){let year=month/12, simple=C*(1+r*year);for(let j=0;j<month;j++){let remaining=(month-j-( $('timing').value==='start'?0:1))/12;simple+=M*(1+r*Math.max(remaining,0));}table.push({year,invested,compound,simple});}}
+let final=table[table.length-1],interest=final.compound-final.invested,years72=r>0?72/(r*100):Infinity;
+$('kpis').innerHTML=`<div class="kpi">Montante com juros compostos<strong>${eur(final.compound)}</strong></div><div class="kpi">Capital aplicado<strong>${eur(final.invested)}</strong></div><div class="kpi">Juros acumulados<strong>${eur(interest)}</strong></div><div class="kpi">Montante simples (referência)<strong>${eur(final.simple)}</strong></div><div class="kpi">Diferença a favor dos compostos<strong>${eur(final.compound-final.simple)}</strong></div>`;
+$('formula').innerHTML=`Fórmula de capital inicial: <b>M = C × (1 + r/n)<sup>n×t</sup></b>. Com reforços mensais, cada reforço também capitaliza pelo tempo que permanece investido. Neste cenário, aplicaria ${eur(final.invested)} e obteria ${eur(interest)} de crescimento estimado.`;
+$('rule').textContent=r>0?`À taxa de ${(+$('rate').value).toFixed(2).replace('.',',')}% ao ano, a Regra dos 72 estima a duplicação do capital em cerca de ${years72.toFixed(1).replace('.',',')} anos, sem considerar reforços.`:'Com taxa anual de 0%, a Regra dos 72 não se aplica.';
+$('rows').innerHTML=table.map(x=>`<tr><td>${x.year}</td><td>${eur(x.invested)}</td><td>${eur(x.compound-x.invested)}</td><td>${eur(x.compound)}</td><td>${eur(x.simple)}</td></tr>`).join('');
+if(window.compChart)compChart.destroy();compChart=new Chart($('chart'),{type:'line',data:{labels:table.map(x=>x.year),datasets:[{label:'Juros compostos',data:table.map(x=>x.compound)},{label:'Juros simples (referência)',data:table.map(x=>x.simple)},{label:'Capital aplicado',data:table.map(x=>x.invested)}]},options:{responsive:true,scales:{y:{beginAtZero:true}}}});
+}
+$('calc').onclick=calculate;['capital','monthly','rate','years','frequency','timing'].forEach(id=>$(id).addEventListener('change',calculate));$('excel').onclick=()=>{calculate();let wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(table),'Projecao');XLSX.writeFile(wb,'Simulacao_Juros_Compostos.xlsx')};calculate();
+
+const INVEST_KEY='finsim.investment.v1';
+function saveInvestment(){try{localStorage.setItem(INVEST_KEY,JSON.stringify(Object.fromEntries(['capital','monthly','rate','costs','years','frequency','timing'].map(id=>[id,$(id).value]))));}catch(e){}}
+function loadInvestment(){try{const d=JSON.parse(localStorage.getItem(INVEST_KEY)||'null');if(d)Object.entries(d).forEach(([k,v])=>{if($(k))$(k).value=v;});}catch(e){}}
+loadInvestment();calculate();
+['capital','monthly','rate','costs','years','frequency','timing'].forEach(id=>$(id).addEventListener('input',saveInvestment));
+
+</script></body></html>
