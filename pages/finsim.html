@@ -96,7 +96,8 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-off
         <a class="choice" href="planeamentoFinanceiroFamiliar.html"><span class="icon">🏠</span><span><h3>Familiar</h3><p>Orçamento, poupanças, regras e cenários.</p></span></a>
         <a class="choice" href="planeamentoCreditos.html"><span class="icon">🏦</span><span><h3>Créditos</h3><p>Taxas, prestações, amortizações e juros.</p></span></a>
         <a class="choice" href="planeamentoInvestimentos.html"><span class="icon">📈</span><span><h3>Juros compostos</h3><p>Capital, reforços e rentabilidade estimada.</p></span></a>
-      </section>
+      <a class="choice" href="planeamentoAutomovel.html"><span class="icon">🚗</span><span><h3>Comparador automóvel</h3><p>Compare elétrico, híbrido, gasolina e gasóleo pelo custo total de utilização.</p><span class="action">Abrir simulador →</span></span></a>
+</section>
       <section class="lower">
         <section class="backup-card" aria-labelledby="backupTitle">
           <h2 id="backupTitle">Dados e cópias de segurança</h2>
@@ -147,7 +148,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-off
   </div>
 
   <script>
-const KEYS=['plano1','finsim.shared.v1','finsim.company.v1','finsim.credit.v1','finsim.investment.v1'];
+const KEYS=['plano1','finsim.shared.v1','finsim.company.v1','finsim.credit.v1','finsim.investment.v1','finsim.car.v1'];
 const $=id=>document.getElementById(id);
 function snapshot(){let o={format:'FinSimBackup',version:2,createdAt:new Date().toISOString(),data:{}};KEYS.forEach(k=>{try{let v=localStorage.getItem(k);if(v)o.data[k]=JSON.parse(v)}catch(e){}});return o}
 $('backup').onclick=()=>{let blob=new Blob([JSON.stringify(snapshot(),null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='FinSim_Backup_'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(url);$('backupStatus').textContent='Cópia de segurança descarregada.'};
