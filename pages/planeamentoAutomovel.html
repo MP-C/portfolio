@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f3ee"><title>Comparador de custos automóvel · FinSim</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Manrope:wght@400;500;600;700&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+:root{--bg:#f5f3ee;--surface:#fffdf9;--ink:#15211e;--muted:#66716d;--line:#e2ded3;--accent:#9a7a3c;--bad:#b8452f;--good:#2c6b4f;--serif:"Newsreader",Georgia,serif;--sans:"Manrope",system-ui,sans-serif}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1715;--surface:#16211e;--ink:#eee9dd;--muted:#93a09b;--line:#263430;--accent:#d2ae68;--bad:#e2806a;--good:#6cc19a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1280px;margin:auto;padding:clamp(16px,3vw,36px)}h1{font:400 clamp(32px,5vw,48px)/1.08 var(--serif);margin:0 0 8px}h2{font:500 24px var(--serif);margin:0 0 8px}h3{font:500 18px var(--serif);margin:18px 0 8px}
+.lead,.sub,.note{color:var(--muted)}.lead{margin:0 0 22px}.sub{font-size:13px;margin:0 0 16px}.note{font-size:12px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:clamp(15px,2.5vw,25px);margin:14px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.field{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--muted)}input,select{width:100%;min-width:0;padding:10px 11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:500 15px var(--sans)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:16px 0}.kpi{padding:14px;border-radius:14px;background:var(--bg);color:var(--muted);font-size:12px}.kpi strong{display:block;color:var(--ink);font:500 25px var(--serif);margin:4px 0}
+.good{color:var(--good)!important}.bad{color:var(--bad)!important}.row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line)}.row strong{white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:760px}th,td{padding:9px;text-align:right;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left;color:var(--muted)}
+.scroll{overflow-x:auto}.msg{padding:13px 15px;border-radius:12px;background:var(--bg);margin:12px 0}.actions{display:flex;gap:8px;flex-wrap:wrap}.btn{border:1px solid var(--line);border-radius:999px;padding:10px 15px;background:var(--surface);color:var(--ink);font:600 13px var(--sans);cursor:pointer;text-decoration:none;white-space:nowrap}.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chart{width:100%;height:350px;max-height:420px;overflow:hidden}.chart svg{width:100%;height:100%;display:block}.chart-empty{display:grid;place-items:center;height:100%;color:var(--muted);font-size:13px}.split{display:grid;grid-template-columns:1fr 1fr;gap:14px}.vehicle{border:1px solid var(--line);border-radius:16px;padding:15px;margin-top:12px}.vehicle h3{margin:0 0 12px}.vehicle-head{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:8px}.vehicle-head label{font-weight:700}
+.support-area{display:flex;flex-direction:column;align-items:flex-end;gap:5px}.support-label{color:var(--muted);font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}.btn-support{border:1px solid rgba(154,122,60,.55);border-radius:12px;padding:10px 18px;background:var(--surface);color:var(--accent);font:600 14px var(--sans);cursor:pointer;min-width:136px}
+.support-modal{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:18px;background:rgba(0,0,0,.62)}.support-modal[hidden]{display:none}.support-box{position:relative;width:min(440px,100%);padding:24px;border:1px solid var(--line);border-radius:20px;background:var(--surface);box-shadow:0 20px 60px rgba(0,0,0,.25)}.support-box h2{margin:0 32px 8px}.support-box p{color:var(--muted);font-size:13px;margin:0 0 16px}.support-close{position:absolute;right:14px;top:10px;border:0;background:transparent;color:var(--muted);font-size:24px;cursor:pointer}.support-link{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border:1px solid var(--line);border-radius:12px;margin-top:9px;color:var(--ink);text-decoration:none}.support-link small{display:block;color:var(--muted);font-size:11px}
+@media(max-width:680px){.split{grid-template-columns:1fr}.wrap{padding:16px 12px 40px}.panel{border-radius:16px}.chart{height:300px}}
+[hidden]{display:none!important}
+</style></head>
+<body><div class="wrap">
+<header><div><h1>Comparador de custos automóvel</h1><p class="lead">Compare elétricos, híbridos e combustão pelo custo total de utilização, não apenas pelo preço de compra ou combustível.</p></div><div class="support-area"><span class="support-label">Apoiar a iniciativa</span><button class="btn-support" type="button" onclick="openSupport()">☕ Apoiar</button><a class="btn" href="finsim.html">← FinSim</a></div></header>
+
+<section class="panel">
+<h2>1. Perfil de utilização e horizonte</h2><p class="sub">Estes parâmetros são comuns a todos os cenários. Altere-os para refletir a sua utilização real.</p>
+<div class="grid">
+<label class="field">Quilómetros por ano<input id="kmYear" type="number" min="0" step="500" value="15000"></label>
+<label class="field">Anos de utilização<input id="years" type="number" min="1" max="20" value="8"></label>
+<label class="field">Preço gasolina 95 (€/L)<input id="petrolPrice" type="number" min="0" step=".01" value="1.75"></label>
+<label class="field">Preço gasóleo (€/L)<input id="dieselPrice" type="number" min="0" step=".01" value="1.65"></label>
+<label class="field">Eletricidade casa (€/kWh)<input id="homePrice" type="number" min="0" step=".001" value=".20"></label>
+<label class="field">Eletricidade pública (€/kWh)<input id="publicPrice" type="number" min="0" step=".001" value=".45"></label>
+<label class="field">Inflação anual dos custos (%)<input id="inflation" type="number" min="-10" max="30" step=".1" value="2"></label>
+</div>
+</section>
+
+<section class="panel">
+<h2>2. Dados de cada veículo</h2><p class="sub">Os valores iniciais são exemplos editáveis, não preços de mercado nem propostas comerciais. Pode adaptar preço, consumos, seguros, impostos e manutenção.</p>
+<div id="vehicles"></div>
+<div class="actions" style="margin-top:16px"><button class="btn primary" id="calc">Calcular comparação</button><button class="btn" id="excel">Exportar análise para Excel</button><button class="btn" id="reset">Repor valores de exemplo</button></div>
+</section>
+
+<section class="panel">
+<h2>3. Resultado — custo mensal, anual e total</h2><div class="kpis" id="kpis"></div><div class="msg" id="summary">Introduza os dados e selecione «Calcular comparação».</div>
+<div class="scroll"><table><thead><tr><th>Tipo</th><th>Compra inicial</th><th>Energia / combustível mês</th><th>Outros custos mês</th><th>Custo total mês*</th><th>Custo ano 1</th><th>Total no período</th><th>Valor residual</th></tr></thead><tbody id="results"></tbody></table></div>
+<p class="note">O consumo é calculado com os quilómetros anuais introduzidos (não é multiplicado novamente por 12). O prazo do crédito é independente do horizonte de utilização. <br>* Custo mensal económico médio: custos operacionais + depreciação + juros estimados, dividido pelos meses de utilização. A prestação de crédito não é somada novamente para evitar dupla contagem do capital.</p>
+</section>
+
+<section class="panel">
+<h2>4. Evolução acumulada dos custos</h2><p class="sub">O gráfico mostra quanto cada cenário custa acumuladamente ao longo dos anos, incluindo compra, utilização, impostos, manutenção, juros e depreciação líquida do valor de revenda.</p>
+<div id="chart" class="chart" role="img" aria-label="Gráfico de linhas com evolução acumulada dos custos por tecnologia"></div>
+</section>
+
+<section class="panel">
+<h2>5. Detalhe anual e amortização do veículo</h2><p class="sub">A tabela apresenta custos anuais, desvalorização estimada e evolução do financiamento: prestações pagas, capital amortizado e capital ainda em dívida. A depreciação é uma estimativa linear entre o preço de compra e o valor residual definido.</p>
+<div class="scroll"><table><thead><tr><th>Ano</th><th>Tipo</th><th>Energia</th><th>Seguro</th><th>Manutenção</th><th>Pneus</th><th>IUC / impostos</th><th>Inspeção</th><th>Outros</th><th>Juros</th><th>Depreciação</th><th>Prestações</th><th>Capital amortizado</th><th>Capital em dívida</th><th>Custo acumulado</th><th>Valor estimado</th></tr></thead><tbody id="annualRows"></tbody></table></div>
+</section>
+
+<section class="panel">
+<h2>6. O que deve confirmar antes de comprar?</h2>
+<div class="split">
+<div><h3>Custos que variam por veículo</h3><ul><li>Preço final com despesas de legalização e entrega.</li><li>Seguro (simulação real por matrícula/modelo e perfil).</li><li>Consumo real e autonomia em autoestrada/inverno.</li><li>Manutenção, pneus e garantia da bateria.</li><li>Valor de revenda e desvalorização.</li></ul></div>
+<div><h3>Custos que dependem da utilização</h3><ul><li>Quilómetros anuais e duração da posse.</li><li>Carregamento doméstico vs. postos públicos.</li><li>Estacionamento, portagens e carregamento contratado.</li><li>IUC, inspeção e eventuais benefícios fiscais.</li><li>Juros, entrada inicial e comissões de financiamento.</li></ul></div>
+</div>
+<p class="note">O IUC e outros impostos dependem das características e enquadramento legal do veículo. Introduza o valor efetivo conhecido. Incentivos, benefícios fiscais e regras podem mudar; não são presumidos automaticamente nesta simulação.</p>
+</section>
+<p class="note">Simulação indicativa para comparação de cenários. Não substitui propostas de compra, seguro, financiamento, manutenção ou aconselhamento fiscal. Consumos e valores residuais são estimativas introduzidas pelo utilizador.</p>
+</div>
+
+<div class="support-modal" id="supportModal" hidden onclick="if(event.target===this)closeSupport()"><div class="support-box" role="dialog" aria-modal="true" aria-labelledby="supportTitle"><button class="support-close" type="button" onclick="closeSupport()" aria-label="Fechar">×</button><h2 id="supportTitle">☕ Apoiar a iniciativa</h2><p>Se esta ferramenta lhe for útil, pode apoiar o seu desenvolvimento contínuo.</p><a class="support-link" href="https://www.paypal.me/mariopcpayme" target="_blank" rel="noopener"><span><b>PayPal</b><small>Contribuição rápida e segura</small></span>↗</a><a class="support-link" href="https://revolut.me/mariopedro88" target="_blank" rel="noopener"><span><b>Revolut</b><small>Transferência via Revolut</small></span>↗</a><a class="support-link" href="https://ko-fi.com/mpcarvalho" target="_blank" rel="noopener"><span><b>Ko-fi</b><small>Oferecer um café virtual</small></span>↗</a></div></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const money = n => new Intl.NumberFormat('pt-PT',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(Number(n)||0);
+const number = (id, fallback=0) => {
+  const el=$(id), value=el ? Number(el.value) : fallback;
+  return Number.isFinite(value) ? value : fallback;
+};
+const clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
+const defaults=[
+ {id:'ev',name:'100% elétrico',price:38000,energy:'electric',cons:17,insurance:650,maintenance:280,tyres:180,tax:0,inspection:35,other:180,residual:38,down:8000,apr:4.5,term:8,chargeShare:100},
+ {id:'phev',name:'Híbrido plug-in',price:36000,energy:'mixed',cons:2.2,elec:9,evShare:65,insurance:700,maintenance:380,tyres:180,tax:150,inspection:35,other:200,residual:35,down:8000,apr:4.5,term:8,chargeShare:80},
+ {id:'hev',name:'Híbrido convencional',price:31000,energy:'petrol',cons:4.8,insurance:620,maintenance:420,tyres:170,tax:160,inspection:35,other:180,residual:36,down:7000,apr:4.5,term:8,chargeShare:0},
+ {id:'petrol',name:'Combustão — gasolina',price:27000,energy:'petrol',cons:6.5,insurance:600,maintenance:480,tyres:170,tax:180,inspection:35,other:180,residual:30,down:6000,apr:4.5,term:8,chargeShare:0},
+ {id:'diesel',name:'Combustão — gasóleo',price:29000,energy:'diesel',cons:5.2,insurance:620,maintenance:520,tyres:180,tax:220,inspection:35,other:200,residual:30,down:6000,apr:4.5,term:8,chargeShare:0}
+];
+const chartPalette=['#3978bd','#2c8a65','#c18a32','#a45a78','#7a69b2'];
+let lastData=null, calculating=false;
+
+function vehicleCard(v){
+ const field=(label,key,value,step='1',min='0',max='')=>`<label class="field">${label}<input data-k="${key}" type="number" min="${min}" ${max!==''?`max="${max}"`:''} step="${step}" value="${value}"></label>`;
+ return `<article class="vehicle" data-id="${v.id}">
+ <div class="vehicle-head"><label><input type="checkbox" class="enabled" checked style="width:auto;margin-right:8px">${v.name}</label><span class="note">Cenário editável</span></div>
+ <div class="grid">
+ ${field('Preço de compra (€)','price',v.price)}
+ ${field('Consumo combustível (L/100 km) ou energia (kWh/100 km)','cons',v.cons,'.1')}
+ ${v.energy==='mixed'?field('Consumo elétrico (kWh/100 km)','elec',v.elec,'.1')+field('Quilómetros em modo elétrico (%)','evShare',v.evShare,'1','0','100'):''}
+ ${field('Seguro anual (€)','insurance',v.insurance)}
+ ${field('Manutenção anual (€)','maintenance',v.maintenance)}
+ ${field('Pneus anualizados (€)','tyres',v.tyres)}
+ ${field('IUC / impostos anuais (€)','tax',v.tax)}
+ ${field('Inspeção anualizada (€)','inspection',v.inspection)}
+ ${field('Estacionamento, portagens e outros anuais (€)','other',v.other)}
+ ${field('Valor estimado de revenda no fim (%)','residual',v.residual,'1','0','100')}
+ ${field('Entrada inicial (€)','down',v.down)}
+ ${field('TAEG do financiamento (%)','apr',v.apr,'.1')}
+ ${field('Prazo do financiamento (anos)','term',v.term,'1','1','15')}
+ ${v.energy==='electric'||v.energy==='mixed'?field('Carregamento em casa (%)','chargeShare',v.chargeShare,'1','0','100'):''}
+ </div></article>`;
+}
+function renderDefaults(){
+ $('vehicles').innerHTML=defaults.map(vehicleCard).join('');
+}
+function readVehicles(){
+ return [...document.querySelectorAll('.vehicle')].filter(el=>el.querySelector('.enabled').checked).map(el=>{
+   const base=defaults.find(x=>x.id===el.dataset.id), v={...base};
+   el.querySelectorAll('[data-k]').forEach(i=>{
+     const n=Number(i.value); v[i.dataset.k]=Number.isFinite(n)?Math.max(0,n):0;
+   });
+   v.residual=clamp(v.residual,0,100);
+   v.evShare=clamp(v.evShare||0,0,100);
+   v.chargeShare=clamp(v.chargeShare||0,0,100);
+   v.term=clamp(v.term||1,1,15);
+   return v;
+ });
+}
+function annuityPayment(principal,apr,months){
+ if(principal<=0||months<=0)return 0;
+ const r=apr/1200;
+ return r===0?principal/months:principal*r/(1-Math.pow(1+r,-months));
+}
+function compute(v,c){
+ const kmYear=c.km, years=c.years, months=years*12, price=v.price;
+ const down=Math.min(price,v.down), financed=Math.max(0,price-down);
+ const loanMonths=Math.max(1,Math.round(v.term*12));
+ const payment=annuityPayment(financed,v.apr,loanMonths);
+ let balance=financed,totalInterest=0,runningOperating=0,runningInterest=0;
+ const annual=[];
+ const homeShare=(v.chargeShare||0)/100;
+ const electricityRate=c.home*homeShare+c.public*(1-homeShare);
+ for(let y=1;y<=years;y++){
+   const inflationFactor=Math.pow(1+c.inflation/100,y-1);
+   let energy=0;
+   if(v.energy==='electric'){
+     energy=kmYear*v.cons/100*electricityRate;
+   } else if(v.energy==='mixed'){
+     const electricKm=kmYear*(v.evShare||0)/100, fuelKm=kmYear-electricKm;
+     energy=electricKm*v.elec/100*electricityRate+fuelKm*v.cons/100*c.petrol;
+   } else if(v.energy==='diesel'){
+     energy=kmYear*v.cons/100*c.diesel;
+   } else {
+     energy=kmYear*v.cons/100*c.petrol;
+   }
+   energy*=inflationFactor;
+   const insurance=v.insurance*inflationFactor, maintenance=v.maintenance*inflationFactor;
+   const tyres=v.tyres*inflationFactor, tax=v.tax*inflationFactor;
+   const inspection=v.inspection*inflationFactor, other=v.other*inflationFactor;
+   let interest=0, loanPaid=0, capitalPaid=0;
+   for(let m=0;m<12;m++){
+     const monthIndex=(y-1)*12+m;
+     if(monthIndex<loanMonths && balance>0.005){
+       const intr=balance*v.apr/1200;
+       const pay=Math.min(payment,balance+intr);
+       const capital=Math.min(balance,Math.max(0,pay-intr));
+       interest+=intr; loanPaid+=pay; capitalPaid+=capital;
+       balance=Math.max(0,balance-capital);
+     }
+   }
+   totalInterest+=interest;
+   const operating=energy+insurance+maintenance+tyres+tax+inspection+other;
+   runningOperating+=operating; runningInterest+=interest;
+   const residualPct=v.residual/100;
+   const estimatedValue=price-(price-price*residualPct)*(y/years);
+   const depreciation=(price-price*residualPct)/years;
+   const cumulative=price+runningOperating+runningInterest-estimatedValue;
+   annual.push({year:y,energy,insurance,maintenance,tyres,tax,inspection,other,interest,loanPaid,capitalPaid,balance,depreciation,operating,cumulative,residual:estimatedValue});
+ }
+ const residualFinal=price*v.residual/100;
+ const ownershipCost=price+runningOperating+totalInterest-residualFinal;
+ return {...v,down,financed,payment,loanMonths,totalInterest,annual,firstEnergy:annual[0].energy,
+   firstOther:annual[0].operating-annual[0].energy,ownershipCost,averageMonthly:ownershipCost/months,
+   firstYearCost:annual[0].operating+annual[0].interest+annual[0].depreciation,
+   residualFinal,cumulative:[0,...annual.map(a=>a.cumulative)]};
+}
+function fmt(v){return money(v)}
+function renderLineChart(results,years){
+ const root=$('chart');
+ if(!results.length){root.innerHTML='<div class="chart-empty">Ative pelo menos um cenário para apresentar o gráfico.</div>';return;}
+ const W=900,H=320,L=82,R=24,T=22,B=54,plotW=W-L-R,plotH=H-T-B;
+ const values=results.flatMap(r=>r.cumulative);
+ const min=Math.min(0,...values), max=Math.max(1000,...values), range=max-min||1;
+ const x=i=>L+(i/years)*plotW, y=v=>T+(1-(v-min)/range)*plotH;
+ let grid='',labels='';
+ for(let i=0;i<=4;i++){
+   const val=min+range*i/4, yy=y(val);
+   grid+=`<line x1="${L}" y1="${yy}" x2="${W-R}" y2="${yy}" stroke="var(--line)" stroke-dasharray="3 4"/><text x="${L-9}" y="${yy+4}" text-anchor="end" fill="var(--muted)" font-size="11">${new Intl.NumberFormat('pt-PT',{notation:'compact',maximumFractionDigits:1}).format(val)} €</text>`;
+ }
+ for(let i=0;i<=years;i++){
+   const xx=x(i); labels+=`<text x="${xx}" y="${H-20}" text-anchor="middle" fill="var(--muted)" font-size="11">${i}</text>`;
+ }
+ let lines='',legend='';
+ results.forEach((r,idx)=>{
+   const color=chartPalette[idx%chartPalette.length];
+   lines+=`<polyline points="${r.cumulative.map((v,i)=>`${x(i)},${y(v)}`).join(' ')}" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+   const lx=L+idx*160;
+   legend+=`<line x1="${lx}" y1="${H+7}" x2="${lx+18}" y2="${H+7}" stroke="${color}" stroke-width="3"/><text x="${lx+24}" y="${H+11}" fill="var(--muted)" font-size="10">${r.name.slice(0,18)}</text>`;
+ });
+ root.innerHTML=`<svg viewBox="0 0 ${W} ${H+28}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Custos acumulados ao longo de ${years} anos">${grid}${labels}${lines}<text x="${(L+W-R)/2}" y="${H+2}" text-anchor="middle" fill="var(--muted)" font-size="10">Anos de utilização</text>${legend}</svg>`;
+}
+function getCommon(){
+ return {
+  km:Math.max(0,number('kmYear',15000)),
+  years:clamp(Math.round(number('years',8)),1,20),
+  petrol:Math.max(0,number('petrolPrice',1.75)),
+  diesel:Math.max(0,number('dieselPrice',1.65)),
+  home:Math.max(0,number('homePrice',.2)),
+  public:Math.max(0,number('publicPrice',.45)),
+  inflation:clamp(number('inflation',2),-10,30)
+ };
+}
+function calculate(){
+ if(calculating)return;
+ calculating=true;
+ try{
+  const common=getCommon(), vehicles=readVehicles();
+  if(!vehicles.length){
+    lastData=null; $('kpis').innerHTML=''; $('results').innerHTML=''; $('annualRows').innerHTML='';
+    $('summary').textContent='Ative pelo menos um cenário na secção «Dados de cada veículo».';
+    renderLineChart([],common.years); return;
+  }
+  const results=vehicles.map(v=>compute(v,common)).sort((a,b)=>a.ownershipCost-b.ownershipCost);
+  lastData={common,results};
+  const best=results[0], worst=results[results.length-1];
+  $('kpis').innerHTML=`
+   <div class="kpi">Menor custo total estimado<strong class="good">${fmt(best.ownershipCost)}</strong><span>${best.name} · ${common.years} anos</span></div>
+   <div class="kpi">Custo económico médio mensal<strong>${fmt(best.averageMonthly)}</strong><span>${best.name} · inclui depreciação líquida e juros</span></div>
+   <div class="kpi">Diferença entre cenários<strong>${fmt(worst.ownershipCost-best.ownershipCost)}</strong><span>Entre ${best.name} e ${worst.name}</span></div>`;
+  $('summary').innerHTML=`Com os valores introduzidos, <b>${best.name}</b> apresenta o menor custo económico estimado: <b>${fmt(best.ownershipCost)}</b> em ${common.years} anos, ou uma média de <b>${fmt(best.averageMonthly)}/mês</b>. A diferença para ${worst.name} é ${fmt(worst.ownershipCost-best.ownershipCost)}. Esta comparação inclui preço de compra, energia, restantes despesas, juros do financiamento e deduz o valor estimado de revenda.`;
+  $('results').innerHTML=results.map(r=>`<tr><td>${r.name}</td><td>${fmt(r.price)}</td><td>${fmt(r.firstEnergy/12)}</td><td>${fmt(r.firstOther/12)}</td><td><b>${fmt(r.averageMonthly)}</b></td><td>${fmt(r.firstYearCost)}</td><td>${fmt(r.ownershipCost)}</td><td>${fmt(r.residualFinal)}</td></tr>`).join('');
+  $('annualRows').innerHTML=results.map(r=>r.annual.map(a=>`<tr><td>${a.year}</td><td>${r.name}</td><td>${fmt(a.energy)}</td><td>${fmt(a.insurance)}</td><td>${fmt(a.maintenance)}</td><td>${fmt(a.tyres)}</td><td>${fmt(a.tax)}</td><td>${fmt(a.inspection)}</td><td>${fmt(a.other)}</td><td>${fmt(a.interest)}</td><td>${fmt(a.depreciation)}</td><td>${fmt(a.loanPaid)}</td><td>${fmt(a.capitalPaid)}</td><td>${fmt(a.balance)}</td><td>${fmt(a.cumulative)}</td><td>${fmt(a.residual)}</td></tr>`).join('')).join('');
+  renderLineChart(results,common.years);
+  try{localStorage.setItem('finsim.car.v2',JSON.stringify({common,vehicles,updatedAt:new Date().toISOString()}));}catch(_){}
+ }catch(err){
+  console.error('Erro no simulador automóvel:',err);
+  $('summary').textContent='Ocorreu um erro ao calcular. Confirme os valores introduzidos e tente novamente.';
+ }finally{calculating=false;}
+}
+function exportExcel(){
+ if(!lastData)calculate();
+ if(!lastData){alert('Não existem cenários ativos para exportar.');return;}
+ const {common,results}=lastData;
+ if(typeof XLSX!=='undefined'){
+   const wb=XLSX.utils.book_new();
+   const summary=[['FinSim — Comparador automóvel'],['Quilómetros/ano',common.km],['Horizonte (anos)',common.years],['Gasolina €/L',common.petrol],['Gasóleo €/L',common.diesel],['Eletricidade casa €/kWh',common.home],['Eletricidade pública €/kWh',common.public],[],['Cenário','Compra (€)','Entrada (€)','Capital financiado (€)','Energia ano 1 (€)','Outros custos ano 1 (€)','Juros totais (€)','Custo médio mês (€)','Custo total período (€)','Valor residual (€)']];
+   results.forEach(r=>summary.push([r.name,r.price,r.down,r.financed,r.firstEnergy,r.firstOther,r.totalInterest,r.averageMonthly,r.ownershipCost,r.residualFinal]));
+   XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(summary),'Resumo');
+   const annual=[['Ano','Cenário','Energia','Seguro','Manutenção','Pneus','Impostos','Inspeção','Outros','Juros','Depreciação','Prestações','Capital amortizado','Capital em dívida','Custo acumulado','Valor estimado']];
+   results.forEach(r=>r.annual.forEach(a=>annual.push([a.year,r.name,a.energy,a.insurance,a.maintenance,a.tyres,a.tax,a.inspection,a.other,a.interest,a.depreciation,a.loanPaid,a.capitalPaid,a.balance,a.cumulative,a.residual])));
+   XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(annual),'Evolução anual');
+   XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Pressuposto','Valor'],['Quilómetros anuais',common.km],['Anos',common.years],['Inflação anual (%)',common.inflation],['Gasolina (€/L)',common.petrol],['Gasóleo (€/L)',common.diesel],['Eletricidade casa (€/kWh)',common.home],['Eletricidade pública (€/kWh)',common.public]]),'Pressupostos');
+   XLSX.writeFile(wb,'FinSim_Comparador_Automovel.xlsx');
+ }else{
+   const rows=[['Cenário','Preço compra','Energia ano 1','Outros custos ano 1','Custo médio mensal','Custo total período','Valor residual']];
+   results.forEach(r=>rows.push([r.name,r.price,r.firstEnergy,r.firstOther,r.averageMonthly,r.ownershipCost,r.residualFinal]));
+   const csv='\ufeff'+rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');
+   const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+   const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='FinSim_Comparador_Automovel.csv';a.click();URL.revokeObjectURL(url);
+ }
+}
+function openSupport(){$('supportModal').hidden=false;document.body.style.overflow='hidden'}
+function closeSupport(){$('supportModal').hidden=true;document.body.style.overflow=''}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSupport()});
+$('calc').addEventListener('click',calculate);
+$('excel').addEventListener('click',exportExcel);
+$('reset').addEventListener('click',()=>{renderDefaults();calculate();});
+$('vehicles').addEventListener('input',e=>{if(e.target.matches('input'))calculate();});
+$('vehicles').addEventListener('change',e=>{if(e.target.matches('input'))calculate();});
+['kmYear','years','petrolPrice','dieselPrice','homePrice','publicPrice','inflation'].forEach(id=>{
+ $(id).addEventListener('input',calculate); $(id).addEventListener('change',calculate);
+});
+renderDefaults();
+calculate();
+
+</script></body></html>
