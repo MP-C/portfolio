@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f3ee">
+  <title>FinSim · Planeamento financeiro</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Manrope:wght@400;500;600;700&display=swap">
+  <style>
+:root{color-scheme:light;--bg:#f5f3ee;--surface:#fffdf9;--ink:#15211e;--muted:#66716d;--line:#e2ded3;--accent:#9a7a3c;--accent-ink:#fff;--serif:"Newsreader",Georgia,serif;--sans:"Manrope",system-ui,sans-serif}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1715;--surface:#16211e;--ink:#eee9dd;--muted:#93a09b;--line:#263430;--accent:#d2ae68;--accent-ink:#10160f}}
+*{box-sizing:border-box}
+html,body{min-height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:400 14px/1.45 var(--sans);overflow-x:hidden;overflow-y:auto;-webkit-font-smoothing:antialiased}
+.wrap{min-height:100svh;max-width:1600px;margin:0 auto;padding:clamp(10px,1.5vw,22px) clamp(12px,2vw,28px);display:flex;flex-direction:column;gap:clamp(8px,1.1vh,14px);overflow:visible}
+header{flex:0 0 auto;display:flex;justify-content:space-between;align-items:center;gap:14px;padding:clamp(12px,1.5vw,20px) clamp(16px,2vw,28px);background:var(--surface);border:1px solid var(--line);border-radius:18px}
+.brand h1{margin:0 0 3px;font:400 clamp(27px,3vw,42px)/1.02 var(--serif);letter-spacing:-.02em}
+.brand p{margin:0;color:var(--muted);font-size:12px}
+.support{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex:none}
+.support span{color:var(--muted);font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase}
+.support button{border:1px solid rgba(154,122,60,.55);border-radius:12px;padding:9px 18px;background:var(--surface);color:var(--accent);font:600 13px var(--sans);cursor:pointer;min-width:132px}
+main{flex:1;min-height:0;display:grid;grid-template-rows:auto auto auto;gap:clamp(8px,1.1vh,14px)}
+.intro{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.intro h2{margin:0;font:400 clamp(23px,2.4vw,32px)/1 var(--serif)}
+.intro p{margin:0;color:var(--muted);font-size:12px;text-align:right}
+.choices{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;min-height:0}
+.choice{min-width:0;display:grid;grid-template-columns:40px minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;align-content:center;padding:clamp(10px,1.2vw,16px);background:var(--surface);border:1px solid var(--line);border-radius:16px;text-decoration:none;color:var(--ink);transition:border-color .15s,transform .15s}
+.choice:hover{border-color:var(--accent);transform:translateY(-2px)}
+.icon{grid-row:1/3;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--bg);font-size:20px}
+.choice h3{margin:0 0 4px;font:500 clamp(15px,1.35vw,19px)/1.1 var(--serif)}
+.choice p{margin:0;color:var(--muted);font-size:clamp(10px,.85vw,12px);line-height:1.35}
+.action{display:none}
+.lower{display:grid;grid-template-columns:minmax(220px,.48fr) minmax(0,1.52fr);gap:10px;min-height:0;align-items:start}
+.backup-card,.analysis-card{min-height:0;padding:clamp(12px,1.4vw,18px);background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:visible}
+.backup-card h2,.analysis-card h2{margin:0 0 6px;font:500 clamp(18px,1.7vw,23px)/1.1 var(--serif)}
+.backup-card{width:100%;height:fit-content;align-self:start}
+.backup-card p,.analysis-card p{margin:0;color:var(--muted);font-size:11px;line-height:1.4}
+.backup-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.backup-actions button,.backup-actions label,.analysis-actions button{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:8px 11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:600 11px var(--sans);cursor:pointer}
+.backup-actions .primary,.analysis-actions .primary{border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}
+.backup-note{margin-top:9px!important;font-size:10px!important}
+.analysis-card{display:flex;flex-direction:column;gap:8px;align-self:start}
+.analysis-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.analysis-top p{max-width:600px}
+.analysis-actions{display:flex;gap:8px;align-items:center;flex:none}
+.confirm-line{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:10px}
+.confirm-line input{accent-color:var(--accent)}
+.analysis-output{min-height:0;overflow:visible;border-top:1px solid var(--line);padding-top:7px;font-size:11px}
+.analysis-output:empty{display:none}
+.analysis-output:not(:empty){display:block}
+.analysis-output .summary-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:5px 0 8px}
+.metric{padding:7px 9px;border-radius:10px;background:var(--bg);color:var(--muted);font-size:10px}
+.metric strong{display:block;color:var(--ink);font:500 clamp(15px,1.5vw,20px) var(--serif);margin-top:2px}
+.analysis-output h3{font:500 15px var(--serif);margin:7px 0 3px}
+.analysis-output ul{margin:3px 0 6px;padding-left:17px}
+.analysis-output li{margin:2px 0}
+.analysis-output .caution{color:var(--muted);font-size:10px}
+.site-footer{margin-top:auto;display:grid;gap:clamp(12px,2vh,22px);padding-top:clamp(8px,1.2vh,14px)}
+.footer-note{padding:clamp(12px,1.4vw,18px);border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);font-size:12px;line-height:1.5}
+.footer-brand,.footer-legal{margin:0;color:var(--muted);font-size:11px;text-align:center}
+.footer-brand{padding-top:2px}
+.modal-backdrop{position:fixed;inset:0;z-index:20;display:none;place-items:center;padding:18px;background:rgba(0,0,0,.58)}
+.modal-backdrop.open{display:grid}
+.modal{width:min(100%,440px);padding:22px;border:1px solid var(--line);border-radius:18px;background:var(--surface);box-shadow:0 24px 70px rgba(0,0,0,.25)}
+.modal-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+.modal h3{margin:0;font:500 24px var(--serif)}
+.close{border:0;background:transparent;color:var(--muted);font-size:22px;cursor:pointer}
+.modal p{color:var(--muted);font-size:12px;margin:0 0 14px}
+.donations{display:grid;gap:8px}.donations a{display:flex;justify-content:space-between;align-items:center;padding:11px 13px;border:1px solid var(--line);border-radius:11px;text-decoration:none;color:var(--ink)}
+.donations small{display:block;color:var(--muted);font-size:10px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media(max-width:900px){.choices{grid-template-columns:repeat(3,minmax(0,1fr))}.choice{min-height:86px}.lower{grid-template-columns:minmax(220px,.8fr) minmax(0,1.2fr)}.choice p{font-size:10px}}
+@media(max-width:620px){body{overflow-x:hidden;overflow-y:auto}.wrap{min-height:100svh;padding:8px;gap:7px}.brand h1{font-size:25px}.brand p{font-size:10px}.support button{min-width:96px;padding:8px 10px}.support span{font-size:8px}.intro{display:block}.intro h2{font-size:22px}.intro p{text-align:left;font-size:10px}.choices{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.choice{min-height:64px;padding:7px;grid-template-columns:30px minmax(0,1fr);column-gap:7px}.icon{width:30px;height:30px;font-size:16px}.choice h3{font-size:14px}.choice p{font-size:9px}.lower{grid-template-columns:1fr;grid-template-rows:auto auto;gap:6px}.backup-card{padding:8px 10px}.backup-card h2,.analysis-card h2{font-size:17px}.backup-card p{font-size:9px}.backup-actions{margin-top:6px}.backup-actions button,.backup-actions label{min-height:29px;padding:5px 8px;font-size:9px}.backup-note{display:block;font-size:9px!important;margin-top:6px!important}.analysis-card{padding:9px;gap:5px}.analysis-top{display:block}.analysis-top p{font-size:9px}.analysis-actions{margin-top:6px}.analysis-output .summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.footer-note{font-size:10px;padding:10px}.footer-brand,.footer-legal{font-size:9px}}
+@media(max-height:700px) and (min-width:621px){.wrap{padding-top:8px;padding-bottom:8px;gap:6px}.brand h1{font-size:30px}.choice{padding:8px;min-height:76px}.lower{gap:7px}.backup-card,.analysis-card{padding:9px}.analysis-output{font-size:10px}}
+[hidden]{display:none!important}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <h1>Simulador financeiros</h1>
+        <p>Ferramentas de apoio à análise e planeamento financeiro</p>
+      </div>
+      <div class="support">
+        <span>Apoiar a iniciativa</span>
+        <button type="button" id="openSupport">☕ Apoiar</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="intro"><h2>Gestão financeira</h2><p>Planeamento integrado, simulações e decisões sustentadas.</p></section>
+      <section class="choices" aria-label="Planeamentos">
+        <a class="choice" href="planeamentoFinanceiroEmpresa.html"><span class="icon">🏢</span><span><h3>Empresa</h3><p>Faturação, remuneração, despesas e dividendos.</p></span></a>
+        <a class="choice" href="planeamentoFinanceiroPessoal.html"><span class="icon">👤</span><span><h3>Pessoal</h3><p>Reforma, orçamento, metas e planos.</p></span></a>
+        <a class="choice" href="planeamentoFinanceiroFamiliar.html"><span class="icon">🏠</span><span><h3>Familiar</h3><p>Orçamento, poupanças, regras e cenários.</p></span></a>
+        <a class="choice" href="planeamentoCreditos.html"><span class="icon">🏦</span><span><h3>Créditos</h3><p>Taxas, prestações, amortizações e juros.</p></span></a>
+        <a class="choice" href="planeamentoInvestimentos.html"><span class="icon">📈</span><span><h3>Juros compostos</h3><p>Capital, reforços e rentabilidade estimada.</p></span></a>
+      <a class="choice" href="planeamentoAutomovel.html"><span class="icon">🚗</span><span><h3>Comparador automóvel</h3><p>Compare elétrico, híbrido, gasolina e gasóleo pelo custo total de utilização.</p><span class="action">Abrir simulador →</span></span></a>
+</section>
+      <section class="lower">
+        <section class="backup-card" aria-labelledby="backupTitle">
+          <h2 id="backupTitle">Dados e cópias de segurança</h2>
+          <p>Importar substitui os dados correspondentes nos módulos. A cópia inclui os planeamentos pessoal, familiar, empresarial, créditos e investimentos.</p>
+          <div class="backup-actions">
+            <button class="primary" id="backup" type="button">Descarregar cópia de segurança</button>
+            <label for="restoreFile">Importar cópia de segurança</label>
+            <input id="restoreFile" type="file" accept=".json,application/json" hidden>
+          </div>
+          <p id="backupStatus" class="backup-note">A cópia de segurança é local. Para sincronização entre dispositivos seria necessária uma base de dados central; essa funcionalidade não existe neste site.</p>
+        </section>
+        <section class="analysis-card" aria-labelledby="analysisTitle">
+          <div class="analysis-top">
+            <div><h2 id="analysisTitle">Análise financeira e recomendações</h2><p>Compara amortizar o crédito habitação ou investir, identifica despesas a rever e compara o orçamento com referências nacionais.</p></div>
+            <div class="analysis-actions"><button class="primary" id="runAnalysis" type="button">Analisar os meus dados</button></div>
+          </div>
+          <label class="confirm-line"><input id="confirmData" type="checkbox"> Confirmo que os valores do planeamento familiar foram revistos e representam a minha situação real.</label>
+          <div id="analysisOutput" class="analysis-output" aria-live="polite"></div>
+        </section>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <div class="footer-note"><strong>Nota:</strong> as simulações são indicativas e dependem dos dados introduzidos. Não constituem aconselhamento financeiro, fiscal ou contabilístico.</div>
+      <p class="footer-brand">FinSim · Ferramentas de apoio à análise e planeamento financeiro.</p>
+      <p class="footer-legal">Simulador financeiros · Ferramenta indicativa para exploração de cenários. Confirme pressupostos e resultados antes de tomar decisões.</p>
+    </footer>
+  </div>
+
+  <div class="modal-backdrop" id="supportModal" role="dialog" aria-modal="true" aria-labelledby="supportTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="supportTitle">☕ Apoiar a iniciativa</h3>
+        <button class="close" type="button" id="closeSupport" aria-label="Fechar">×</button>
+      </div>
+      <p>Se estas ferramentas lhe forem úteis, pode contribuir para apoiar o seu desenvolvimento contínuo.</p>
+      <div class="donations">
+        <a href="https://www.paypal.me/mariopcpayme" target="_blank" rel="noopener noreferrer">
+          <span><strong>PayPal</strong><small>Contribuição através do PayPal</small></span><span>↗</span>
+        </a>
+        <a href="https://revolut.me/mariopedro88" target="_blank" rel="noopener noreferrer">
+          <span><strong>Revolut</strong><small>Transferência através do Revolut</small></span><span>↗</span>
+        </a>
+        <a href="https://ko-fi.com/mpcarvalho" target="_blank" rel="noopener noreferrer">
+          <span><strong>Ko-fi</strong><small>Oferecer um café virtual</small></span><span>↗</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+const KEYS=['plano1','finsim.shared.v1','finsim.company.v1','finsim.credit.v1','finsim.investment.v1','finsim.car.v1'];
+const $=id=>document.getElementById(id);
+function snapshot(){let o={format:'FinSimBackup',version:2,createdAt:new Date().toISOString(),data:{}};KEYS.forEach(k=>{try{let v=localStorage.getItem(k);if(v)o.data[k]=JSON.parse(v)}catch(e){}});return o}
+$('backup').onclick=()=>{let blob=new Blob([JSON.stringify(snapshot(),null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='FinSim_Backup_'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(url);$('backupStatus').textContent='Cópia de segurança descarregada.'};
+$('restoreFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let j=JSON.parse(await f.text());if(j.format!=='FinSimBackup'||!j.data)throw Error('Formato de cópia não reconhecido.');let imported=[];Object.entries(j.data).forEach(([k,v])=>{if(KEYS.includes(k)){localStorage.setItem(k,JSON.stringify(v));imported.push(k)}});$('backupStatus').textContent=`Dados importados: ${imported.length} módulos. Reabra os planeamentos para atualizar os formulários.`;$('analysisOutput').innerHTML='<p>Os dados foram importados. Confirme a situação familiar e execute novamente a análise.</p>';alert('Cópia importada. Os módulos abertos noutras abas recebem o evento de sincronização do navegador.');}catch(err){alert('Não foi possível importar: '+err.message)}e.target.value=''};
+function read(key){try{return JSON.parse(localStorage.getItem(key)||'null')}catch(e){return null}}
+const money=n=>new Intl.NumberFormat('pt-PT',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(Number(n)||0);
+const pct=n=>(Number(n)||0).toFixed(1).replace('.',',')+'%';
+function analyse(){
+ const out=$('analysisOutput');
+ if(!$('confirmData').checked){out.innerHTML='<h3>Antes de analisar</h3><p>Assinale a confirmação apenas depois de rever os valores em <b>Planeamento Familiar</b>. Os valores de exemplo não devem ser tratados como dados reais.</p>';return;}
+ const fam=read('finsim.shared.v1'),loan=read('finsim.credit.v1'),inv=read('finsim.investment.v1'),personal=read('plano1');
+ if(!fam||!Array.isArray(fam.members)||!fam.members.length){out.innerHTML='<h3>Dados em falta</h3><p>Preencha e guarde o <b>Planeamento Familiar</b>, incluindo rendimentos, despesas, poupanças e investimentos. Depois volte a esta página.</p>';return;}
+ const members=fam.members, income=members.reduce((a,m)=>a+(+m.salary||0)+(+m.other||0),0);
+ const ex=fam.expenses||{}, custom=Array.isArray(fam.customExpenses)?fam.customExpenses:[];
+ const expMonthly=Object.entries(ex).filter(([k])=>!['insuranceAnnual','annual','insurance'].includes(k)).reduce((a,[k,v])=>a+(+v||0),0)+((+ex.insuranceAnnual||0)+(+ex.annual||0))/12+custom.reduce((a,x)=>a+(+x.monthly||0),0);
+ const savingMonthly=Object.values(fam.assetMonthly||{}).reduce((a,v)=>a+(+v||0),0);
+ const cash=(+(fam.assets||{}).cash||0)+(+(fam.assets||{}).savings||0);
+ const invested=Object.entries(fam.assets||{}).filter(([k])=>!['cash','savings'].includes(k)).reduce((a,[k,v])=>a+(+v||0),0);
+ const balance=income-expMonthly-savingMonthly, saveRate=income?savingMonthly/income*100:0, expenseShare=income?expMonthly/income*100:0;
+ const children=2, area=75;
+ const annual=expMonthly*12;
+ const benchmark=23900/12;
+ const category={housing:+ex.housing||0,food:+ex.food||0,transport:(+ex.carMaintenance||0)+(+ex.fuel||0)+(+ex.tolls||0),utilities:(+ex.water||0)+(+ex.electricity||0)+(+ex.telecom||0)};
+ const catShare=k=>expMonthly?category[k]/expMonthly*100:0;
+ let rec=[];
+ if(balance<0)rec.push(`O orçamento apresenta um défice de ${money(-balance)} por mês, antes de despesas extraordinárias. A prioridade é eliminar o défice e criar margem, não aumentar o investimento.`);
+ else rec.push(`Depois das despesas e dos reforços atuais, ficam ${money(balance)} livres por mês. Decide antecipadamente quanto deste valor fica como margem e quanto pode ser aplicado.`);
+ if(income>0&&expMonthly/income>.8)rec.push(`As despesas absorvem ${pct(expMonthly/income*100)} do rendimento líquido. Procure primeiro renegociar encargos recorrentes e custos fixos, antes de cortar pequenas despesas isoladas.`);
+ const cuts=[];
+ const cutDefs=[['Lazer',+ex.leisure||0,.15],['Férias',+ex.holidays||0,.10],['Outras despesas',+ex.other||0,.15],['Refeições fora / encomendas e despesas personalizadas',custom.reduce((a,x)=>a+(+x.monthly||0),0),.15],['Supermercado e alimentação',+ex.food||0,.05],['Telecomunicações',+ex.telecom||0,.10],['Eletricidade',+ex.electricity||0,.08]];
+ cutDefs.forEach(([label,value,rate])=>{if(value>0)cuts.push({label,value,rate,save:value*rate})});
+ cuts.sort((a,b)=>b.save-a.save);
+ const cutSum=cuts.reduce((a,x)=>a+x.save,0);
+ const loanRate=loan?(loan.rateType==='Mista'?(+loan.fixedRate||+loan.rate||0):(+loan.rate||0)):(personal?0:0);
+ const varRate=loan&&loan.rateType==='Mista'?(+loan.variableRate||0):loanRate;
+ const grossInv=inv?(+inv.rate||0):null, costs=inv?(+inv.costs||0):0, netInv=grossInv===null?null:Math.max(-100,grossInv-costs);
+ let compare='';
+ if(loan&&inv&&grossInv!==null){
+   const n=Math.max(1,Math.min(1200,Math.round((+loan.years||1)*12)));
+   const extra=Math.max(0,+loan.extra||+inv.monthly||0), payment=Math.max(0,+loan.payment||0), principal=Math.max(0,+loan.principal||0);
+   const monthlyRate=m=>(loan.rateType==='Mista'?(m<=Math.max(1,Math.round((+loan.fixedYears||1)*12))?(+loan.fixedRate||0):(+loan.variableRate||0)):(+loan.rate||0))/1200;
+   function loanRun(withExtra){
+     let bal=principal,interest=0,fees=0,months=0;
+     for(let m=1;m<=n&&bal>.005;m++){
+       const j=bal*monthlyRate(m),base=Math.min(bal+j,payment),capital=Math.max(0,base-j);
+       const add=withExtra?Math.min(Math.max(0,bal-capital),extra):0;
+       fees+=add*(Math.max(0,+loan.fee||0)/100);
+       bal=Math.max(0,bal-capital-add);interest+=j;months++;
+       if(base<=j+.0001&&add===0)break;
+     }
+     return {interest,fees,months,balance:bal};
+   }
+   const standard=loanRun(false), amort=loanRun(true), interestSaved=standard.interest-amort.interest-amort.fees;
+   const netMonthly=Math.pow(1+Math.max(-99,netInv)/100,1/12)-1;
+   let investedValue=0;
+   for(let m=0;m<n;m++)investedValue=investedValue*(1+netMonthly)+extra;
+   const contributions=extra*n, investmentGain=investedValue-contributions;
+   const comparison=interestSaved-investmentGain;
+   let verdict=comparison>Math.max(100,investmentGain*.1)?'A amortização apresenta uma vantagem estimada superior, sobretudo por reduzir juros de forma relativamente previsível.':comparison< -Math.max(100,interestSaved*.1)?'O investimento apresenta um ganho esperado superior neste cenário, mas esse retorno não é garantido e pode sofrer perdas.':'Os resultados são próximos. A liquidez do investimento, o risco, as comissões e a tranquilidade de reduzir dívida devem pesar na decisão.';
+   const mixedInfo=loan.rateType==='Mista'?` O cálculo aplica ${pct(+loan.fixedRate||0)} durante ${+loan.fixedYears||0} anos e depois ${pct(+loan.variableRate||0)} como taxa variável constante estimada.`:'';
+   compare=`<h3>Crédito habitação ou investimento?</h3><p>Comparação do mesmo esforço mensal de <b>${money(extra)}</b> durante ${Math.round(n/12*10)/10} anos. Taxa do crédito: ${pct(loanRate)}${loan.rateType==='Mista'?' no período fixo':' anual'}; retorno do investimento: ${pct(grossInv)} bruto menos ${pct(costs)} pontos percentuais de custos = <b>${pct(netInv)} líquido aproximado</b>.${mixedInfo}</p><div class="summary-grid"><div class="metric">Juros evitados líquidos de comissão<strong>${money(interestSaved)}</strong></div><div class="metric">Ganho estimado do investimento<strong>${money(investmentGain)}</strong></div><div class="metric">Valor investido<strong>${money(contributions)}</strong></div><div class="metric">Prazo com amortização<strong>${amort.months} meses</strong></div></div><p><b>Leitura:</b> ${verdict}</p><p>Sem amortizações, os juros estimados seriam ${money(standard.interest)}; com amortizações adicionais seriam ${money(amort.interest)}, mais ${money(amort.fees)} de comissões. O investimento acumularia aproximadamente ${money(investedValue)} (inclui os reforços), dos quais ${money(investmentGain)} seriam crescimento estimado. A simulação não inclui valorização variável, fiscalidade específica, seguros ou eventuais alterações futuras da taxa.</p><p>Para uma comparação correta, use o mesmo valor mensal no campo «Amortização adicional» do simulador de créditos e em «Reforço mensal» no simulador de investimentos. Preserve primeiro um fundo de emergência e confirme as condições do banco.</p>`;
+ }else{
+   compare='<h3>Crédito habitação ou investimento?</h3><p>Para comparar com rigor, preencha <b>Planeamento de Créditos</b> (capital em dívida, tipo de taxa, taxa fixa/variável, prestação, prazo, comissão e amortização mensal adicional) e <b>Juros Compostos</b> (taxa anual esperada e redução anual estimada por impostos/comissões). Sem estes dois conjuntos de dados não é possível comparar o custo de juros evitados com o ganho esperado de investir o mesmo montante.</p>';
+ }
+ const avgKidsExtra=9731/12;
+ const benchmarkText=`<h3>Comparação com famílias em Portugal</h3><p>O INE reportou despesa média de <b>${money(benchmark)}/mês</b> por agregado familiar em 2022/2023 (23.900 €/ano, média de todos os tipos de agregado). Os agregados com crianças dependentes gastavam, em média, mais 9.731 €/ano do que os agregados sem crianças dependentes (cerca de ${money(avgKidsExtra)}/mês de diferença entre grupos, não por criança). O INE não publica neste indicador um valor específico para exatamente dois filhos numa casa de 75 m²; por isso, não seria correto apresentar esse valor como comparação direta.</p><p>Para contextualizar a sua casa de ${area} m², o indicador útil é acompanhar água, eletricidade, telecomunicações e habitação em €/m² e comparar a sua evolução ao longo dos anos. A área, isoladamente, não determina o consumo: contam também ocupação, isolamento, aquecimento e tarifas.</p><p>Na estrutura nacional da despesa, habitação/água/energia representavam 39,3%, alimentação 12,9% e transportes 12,1% (INE, IDEF 2022/2023).</p>`;
+ const tips=cuts.length?`<h3>Onde procurar cortes</h3><ul>${cuts.slice(0,5).map(x=>`<li><b>${x.label}:</b> testar uma redução de ${pct(x.rate*100)} pode libertar cerca de ${money(x.save)}/mês.</li>`).join('')}</ul><p>Se aplicar todos estes ajustes indicativos, a margem mensal aumentaria até cerca de <b>${money(cutSum)}</b> (ou ${money(cutSum*12)} por ano). São hipóteses para testar, não cortes obrigatórios.</p>`:'<h3>Onde procurar cortes</h3><p>Os campos de lazer, férias, despesas personalizadas, alimentação, telecomunicações e eletricidade não têm valores suficientes para sugerir cortes quantificados. Complete estas rubricas no Planeamento Familiar.</p>';
+ const completeness=`<h3>Qualidade dos dados e abas a preencher</h3><ul><li><b>Familiar:</b> rendimentos líquidos de todos, despesas mensais e anuais, despesas personalizadas, saldos atuais e reforços mensais — indispensável.</li><li><b>Créditos:</b> capital em dívida, tipo de taxa, taxa fixa e variável (se mista), prestação, prazo, comissão e amortização extra — indispensável para comparar amortização.</li><li><b>Juros Compostos:</b> taxa de retorno realista, reforço mensal e custos fiscais/comissões estimados — indispensável para comparar investimento.</li><li><b>Pessoal:</b> despesas totais, património investido, contribuições e estimativa de pensão — útil para avaliar reforma e consistência do orçamento.</li><li><b>Empresa:</b> preencher se os rendimentos familiares dependem de remuneração, dividendos ou outros fluxos da empresa; não misturar faturação da empresa com rendimento pessoal.</li></ul>`;
+ out.innerHTML=`<div class="summary-grid"><div class="metric">Rendimento familiar / mês<strong>${money(income)}</strong></div><div class="metric">Despesas / mês<strong>${money(expMonthly)}</strong></div><div class="metric">Reforços / mês<strong>${money(savingMonthly)}</strong></div><div class="metric">Saldo após reforços<strong>${money(balance)}</strong></div><div class="metric">Poupança / rendimento<strong>${pct(saveRate)}</strong></div><div class="metric">Dinheiro e depósitos<strong>${money(cash)}</strong></div><div class="metric">Investimentos<strong>${money(invested)}</strong></div><div class="metric">Despesas anuais<strong>${money(annual)}</strong></div></div>${compare}${tips}${benchmarkText}${completeness}<p class="caution">Base de referência: INE, Inquérito às Despesas das Famílias 2022/2023. A média nacional inclui rendas imputadas e agregados de diferentes dimensões, pelo que não equivale necessariamente a despesas monetárias de uma família com crédito habitação. Esta análise não substitui aconselhamento financeiro, fiscal ou bancário.</p>`;
+}
+$('runAnalysis').onclick=analyse;
+window.addEventListener('storage',e=>{if(KEYS.includes(e.key))$('analysisOutput').innerHTML='<p>Os dados foram alterados noutra aba. Execute novamente a análise para atualizar as recomendações.</p>';});
+$('openSupport').onclick=()=>$('supportModal').classList.add('open');
+$('closeSupport').onclick=()=>$('supportModal').classList.remove('open');
+$('supportModal').onclick=e=>{if(e.target===$('supportModal'))$('supportModal').classList.remove('open')};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('supportModal').classList.remove('open')});
+  </script>
+</body>
+</html>
